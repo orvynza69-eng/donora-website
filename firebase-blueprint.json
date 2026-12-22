@@ -1,0 +1,305 @@
+{
+  "entities": {
+    "Role": {
+      "title": "User Role",
+      "description": "Server-controlled RBAC role assignment for a DONORA account.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "role": { "type": "string", "enum": ["super_admin", "assistant_admin", "donor"] },
+        "email": { "type": "string", "maxLength": 254 },
+        "assignedBy": { "type": "string", "maxLength": 128 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "role", "updatedAt"]
+    },
+    "UserPublic": {
+      "title": "Public Donor Profile",
+      "description": "Publicly searchable donor profile containing strictly non-PII fields.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "photoURL": { "type": "string", "maxLength": 512 },
+        "bloodGroup": { "type": "string", "enum": ["A+", "A-", "B+", "B-", "AB+", "AB-", "O+", "O-"] },
+        "district": { "type": "string", "minLength": 2, "maxLength": 60 },
+        "thana": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "union": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "lastDonationDate": { "type": "string", "maxLength": 10 },
+        "totalDonations": { "type": "number" },
+        "eligibleAfterDays": { "type": "number" },
+        "isAvailable": { "type": "boolean" },
+        "isVerified": { "type": "boolean" },
+        "badges": { "type": "array" },
+        "status": { "type": "string", "enum": ["active", "suspended", "blocked", "deleted"] },
+        "suspensionReason": { "type": "string", "maxLength": 400 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "uid",
+        "name",
+        "bloodGroup",
+        "district",
+        "thana",
+        "union",
+        "totalDonations",
+        "eligibleAfterDays",
+        "isAvailable",
+        "isVerified",
+        "badges",
+        "status",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Contact": {
+      "title": "Members-Only Contact",
+      "description": "Contact details readable by owner, admins, and conditionally by authenticated members.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "phone": { "type": "string", "minLength": 11, "maxLength": 11, "pattern": "^01[0-9]{9}$" },
+        "village": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "postOffice": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "whatsappEnabled": { "type": "boolean" },
+        "showPhone": { "type": "boolean" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "phone", "village", "postOffice", "whatsappEnabled", "showPhone", "updatedAt"]
+    },
+    "PrivateProfile": {
+      "title": "Private Donor Verification Profile",
+      "description": "Sensitive family, medical, and ID verification records restricted strictly to owner and authorized admins.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "fatherName": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "motherName": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "fatherPhone": { "type": "string", "minLength": 11, "maxLength": 11, "pattern": "^01[0-9]{9}$" },
+        "motherPhone": { "type": "string", "minLength": 11, "maxLength": 11, "pattern": "^01[0-9]{9}$" },
+        "dateOfBirth": { "type": "string", "maxLength": 10 },
+        "gender": { "type": "string", "enum": ["male", "female", "other"] },
+        "weightKg": { "type": "number" },
+        "medicalNotes": { "type": "string", "maxLength": 1000 },
+        "currentAddress": { "type": "string", "minLength": 5, "maxLength": 300 },
+        "idDocumentType": { "type": "string", "enum": ["nid", "birth_certificate"] },
+        "idNumber": { "type": "string", "minLength": 5, "maxLength": 30 },
+        "idDocumentPath": { "type": "string", "maxLength": 512 },
+        "verificationStatus": { "type": "string", "enum": ["not_submitted", "pending", "verified", "rejected"] },
+        "rejectionReason": { "type": "string", "maxLength": 500 },
+        "consentAcceptedAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "uid",
+        "fatherName",
+        "motherName",
+        "fatherPhone",
+        "motherPhone",
+        "dateOfBirth",
+        "gender",
+        "weightKg",
+        "medicalNotes",
+        "currentAddress",
+        "idDocumentType",
+        "idNumber",
+        "verificationStatus",
+        "consentAcceptedAt",
+        "updatedAt"
+      ]
+    },
+    "Donation": {
+      "title": "Donation Record",
+      "description": "Recorded voluntary blood donation entry for a donor.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "date": { "type": "string", "maxLength": 10 },
+        "place": { "type": "string", "minLength": 2, "maxLength": 160 },
+        "notes": { "type": "string", "maxLength": 500 },
+        "verifiedByAdmin": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "date", "place", "notes", "createdAt"]
+    },
+    "EmergencyRequest": {
+      "title": "Emergency Blood Request",
+      "description": "Urgent patient blood request posted by an authenticated user.",
+      "type": "object",
+      "properties": {
+        "patientName": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "bloodGroup": { "type": "string", "enum": ["A+", "A-", "B+", "B-", "AB+", "AB-", "O+", "O-"] },
+        "units": { "type": "number" },
+        "hospital": { "type": "string", "minLength": 2, "maxLength": 160 },
+        "district": { "type": "string", "minLength": 2, "maxLength": 60 },
+        "thana": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "contactPhone": { "type": "string", "minLength": 11, "maxLength": 11, "pattern": "^01[0-9]{9}$" },
+        "neededBy": { "type": "string", "maxLength": 40 },
+        "details": { "type": "string", "maxLength": 600 },
+        "status": { "type": "string", "enum": ["open", "fulfilled", "closed"] },
+        "createdBy": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "patientName",
+        "bloodGroup",
+        "units",
+        "hospital",
+        "district",
+        "thana",
+        "contactPhone",
+        "neededBy",
+        "status",
+        "createdBy",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "RequestResponse": {
+      "title": "Request Response",
+      "description": "Donor willingness response to an emergency blood request.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "donorName": { "type": "string", "maxLength": 100 },
+        "bloodGroup": { "type": "string", "enum": ["A+", "A-", "B+", "B-", "AB+", "AB-", "O+", "O-"] },
+        "response": { "type": "string", "enum": ["I can go", "I can't"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "response", "createdAt", "updatedAt"]
+    },
+    "Camp": {
+      "title": "Blood Donation Camp",
+      "description": "Upcoming or past community blood donation camp managed by admins.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "minLength": 3, "maxLength": 160 },
+        "description": { "type": "string", "maxLength": 1200 },
+        "date": { "type": "string", "maxLength": 40 },
+        "place": { "type": "string", "minLength": 2, "maxLength": 200 },
+        "district": { "type": "string", "minLength": 2, "maxLength": 60 },
+        "organizer": { "type": "string", "minLength": 2, "maxLength": 140 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "description", "date", "place", "district", "organizer", "createdAt"]
+    },
+    "Hospital": {
+      "title": "Hospital / Blood Bank",
+      "description": "Hospital and blood bank directory entry managed by admins.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "minLength": 2, "maxLength": 160 },
+        "address": { "type": "string", "minLength": 3, "maxLength": 250 },
+        "district": { "type": "string", "minLength": 2, "maxLength": 60 },
+        "thana": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "phone": { "type": "string", "minLength": 7, "maxLength": 20 },
+        "bloodBankAvailable": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "address", "district", "thana", "phone", "bloodBankAvailable", "createdAt"]
+    },
+    "Report": {
+      "title": "Abuse Report",
+      "description": "Report submitted by authenticated user against a donor or request.",
+      "type": "object",
+      "properties": {
+        "reporterUid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "targetType": { "type": "string", "enum": ["donor", "request"] },
+        "targetId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "reason": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "description": { "type": "string", "maxLength": 800 },
+        "status": { "type": "string", "enum": ["open", "reviewed", "resolved", "dismissed"] },
+        "resolutionNote": { "type": "string", "maxLength": 400 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["reporterUid", "targetType", "targetId", "reason", "description", "status", "createdAt"]
+    },
+    "AuditLog": {
+      "title": "Admin Audit Log",
+      "description": "Append-only record of every administrative action.",
+      "type": "object",
+      "properties": {
+        "adminUid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "action": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "targetUid": { "type": "string", "maxLength": 128 },
+        "targetId": { "type": "string", "maxLength": 128 },
+        "timestamp": { "type": "string", "format": "date-time" },
+        "beforeSummary": { "type": "string", "maxLength": 500 },
+        "afterSummary": { "type": "string", "maxLength": 500 }
+      },
+      "required": ["adminUid", "action", "timestamp", "beforeSummary", "afterSummary"]
+    },
+    "SiteSettings": {
+      "title": "Site Settings",
+      "description": "Global platform configuration controlled only by super admin.",
+      "type": "object",
+      "properties": {
+        "showOnlyVerifiedDonorsInPublicSearch": { "type": "boolean" },
+        "maintenanceMode": { "type": "boolean" },
+        "registrationEnabled": { "type": "boolean" },
+        "updatedAt": { "type": "string", "format": "date-time" },
+        "updatedBy": { "type": "string", "maxLength": 128 }
+      },
+      "required": [
+        "showOnlyVerifiedDonorsInPublicSearch",
+        "maintenanceMode",
+        "registrationEnabled",
+        "updatedAt",
+        "updatedBy"
+      ]
+    }
+  },
+  "firestore": {
+    "/roles/{uid}": {
+      "schema": { "$ref": "#/entities/Role" },
+      "description": "Server/super-admin controlled role assignments."
+    },
+    "/users/{uid}": {
+      "schema": { "$ref": "#/entities/UserPublic" },
+      "description": "Public donor profile without PII."
+    },
+    "/contacts/{uid}": {
+      "schema": { "$ref": "#/entities/Contact" },
+      "description": "Members-only contact details with owner-controlled phone visibility."
+    },
+    "/private/{uid}": {
+      "schema": { "$ref": "#/entities/PrivateProfile" },
+      "description": "Strictly private family, medical, and ID verification data."
+    },
+    "/donations/{donationId}": {
+      "schema": { "$ref": "#/entities/Donation" },
+      "description": "Voluntary donation history records."
+    },
+    "/requests/{requestId}": {
+      "schema": { "$ref": "#/entities/EmergencyRequest" },
+      "description": "Emergency blood requests."
+    },
+    "/requests/{requestId}/responses/{uid}": {
+      "schema": { "$ref": "#/entities/RequestResponse" },
+      "description": "Donor responses to an emergency blood request."
+    },
+    "/camps/{campId}": {
+      "schema": { "$ref": "#/entities/Camp" },
+      "description": "Community blood donation camps."
+    },
+    "/hospitals/{hospitalId}": {
+      "schema": { "$ref": "#/entities/Hospital" },
+      "description": "Hospitals and blood banks directory."
+    },
+    "/reports/{reportId}": {
+      "schema": { "$ref": "#/entities/Report" },
+      "description": "Moderation and abuse reports."
+    },
+    "/auditLogs/{logId}": {
+      "schema": { "$ref": "#/entities/AuditLog" },
+      "description": "Append-only admin audit entries."
+    },
+    "/settings/{settingId}": {
+      "schema": { "$ref": "#/entities/SiteSettings" },
+      "description": "Site-wide configuration (document id: site)."
+    }
+  }
+}
